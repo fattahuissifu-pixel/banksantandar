@@ -1,0 +1,2686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <title>Santandar Bank — Personal Banking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-app: #F7F8FA;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F1F3F6;
+      --text-primary: #111318;
+      --text-secondary: #5D6472;
+      --text-muted: #8C93A0;
+      --accent: #B80C24;
+      --accent-dark: #8F081B;
+      --accent-soft: #FDF1F3;
+      --accent-border: rgba(184, 12, 36, 0.16);
+      --success: #0E8A54;
+      --success-soft: #E9F7F0;
+      --warning: #B45309;
+      --warning-soft: #FEF3C7;
+      --border: #E8EBF0;
+      --shadow-sm: 0 2px 8px rgba(17, 19, 24, 0.04);
+      --shadow-md: 0 10px 28px rgba(17, 19, 24, 0.07);
+      --shadow-card: 0 16px 32px rgba(184, 12, 36, 0.22);
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+      --nav-height: 70px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior-y: contain;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif;
+      letter-spacing: -0.02em;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background: var(--bg-app);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    .hidden { display: none !important; }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+
+    .animate-in {
+      animation: fadeSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .shake {
+      animation: shake 0.35s ease;
+    }
+
+    /* ================= AUTH SCREENS ================= */
+    .auth-container {
+      min-height: 100dvh;
+      background: var(--bg-surface);
+      display: flex;
+      flex-direction: column;
+      padding: calc(24px + var(--safe-top)) 24px calc(28px + var(--safe-bottom));
+      justify-content: space-between;
+    }
+
+    .brand-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .brand-wordmark {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.03em;
+    }
+
+    .brand-wordmark span { color: var(--accent); }
+
+    .auth-hero-illu {
+      background: linear-gradient(135deg, #FDF1F3 0%, #F7F8FA 100%);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .auth-hero-illu h2 {
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: 6px;
+    }
+
+    .auth-hero-illu p {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .segmented-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: 14px;
+      margin-bottom: 20px;
+    }
+
+    .segmented-tab {
+      border: none;
+      background: transparent;
+      padding: 10px;
+      border-radius: 11px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .segmented-tab.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .form-group { margin-bottom: 15px; }
+
+    .form-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .form-input {
+      width: 100%;
+      height: 48px;
+      padding: 0 15px;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      background: var(--bg-surface);
+      font-size: 14.5px;
+      color: var(--text-primary);
+      font-family: inherit;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+
+    .form-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(184, 12, 36, 0.08);
+    }
+
+    .input-action {
+      position: absolute;
+      right: 12px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      height: 50px;
+      border: none;
+      border-radius: 15px;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(184, 12, 36, 0.22);
+      transition: transform 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-secondary {
+      width: 100%;
+      height: 46px;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.98);
+      background: var(--bg-subtle);
+    }
+
+    .auth-error {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 16px;
+    }
+
+    .auth-footer {
+      text-align: center;
+      margin-top: 22px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* ================= MAIN APP LAYOUT ================= */
+    .main-viewport {
+      flex: 1;
+      padding: calc(16px + var(--safe-top)) 18px calc(var(--nav-height) + 28px + var(--safe-bottom));
+      overflow-y: auto;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .user-greeting {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar-circle {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent) 0%, #DF2842 100%);
+      color: #fff;
+      font-weight: 700;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(184, 12, 36, 0.2);
+    }
+
+    .greeting-sub { font-size: 12px; color: var(--text-secondary); font-weight: 500; }
+    .greeting-name { font-size: 17px; font-weight: 700; color: var(--text-primary); }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+      cursor: pointer;
+      position: relative;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .notif-dot {
+      position: absolute;
+      top: 9px;
+      right: 10px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 1.5px solid #fff;
+    }
+
+    /* Balance Card */
+    .balance-card {
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .balance-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--accent), #E02843);
+    }
+
+    .account-pill-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .account-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-subtle);
+      border: none;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .account-switcher .dot {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--accent);
+    }
+
+    .eye-toggle {
+      background: none; border: none; color: var(--text-secondary);
+      cursor: pointer; padding: 4px; display: flex; align-items: center;
+    }
+
+    .balance-label { font-size: 12.5px; color: var(--text-secondary); font-weight: 500; margin-bottom: 4px; }
+
+    .balance-amount {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 33px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.03em;
+      margin-bottom: 12px;
+    }
+
+    .currency-pills {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .curr-pill {
+      background: var(--bg-subtle);
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .curr-pill.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent-border);
+    }
+
+    .balance-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .badge-trend {
+      background: var(--success-soft);
+      color: var(--success);
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 20px;
+      font-size: 11.5px;
+    }
+
+    /* Quick Actions */
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .action-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .action-circle {
+      width: 52px;
+      height: 52px;
+      border-radius: 17px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .action-item:active .action-circle { transform: scale(0.93); background: var(--accent-soft); }
+    .action-label { font-size: 12px; font-weight: 600; color: var(--text-primary); }
+
+    /* Section Header */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 11px;
+    }
+
+    .section-title { font-size: 15.5px; font-weight: 700; color: var(--text-primary); }
+
+    .section-link {
+      background: none; border: none; font-size: 13px; font-weight: 600;
+      color: var(--accent); cursor: pointer;
+    }
+
+    /* Vaults Horizontal Scroll */
+    .vaults-scroll {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin: 0 -18px 18px;
+      padding-left: 18px;
+      padding-right: 18px;
+      scrollbar-width: none;
+    }
+
+    .vaults-scroll::-webkit-scrollbar { display: none; }
+
+    .vault-card {
+      flex: 0 0 164px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+
+    .vault-card:active { transform: scale(0.97); }
+
+    .vault-icon {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: var(--accent-soft); color: var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .vault-name { font-size: 13px; font-weight: 700; margin-bottom: 3px; }
+    .vault-amount { font-size: 14px; font-weight: 800; color: var(--text-primary); }
+    .vault-goal { font-size: 11px; color: var(--text-muted); margin-bottom: 8px; }
+
+    .bar-track {
+      width: 100%; height: 6px; background: var(--bg-subtle);
+      border-radius: 6px; overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%; border-radius: 6px; background: var(--accent);
+      transition: width 0.3s ease;
+    }
+
+    /* Mini Card Preview on Home */
+    .mini-card-banner {
+      background: linear-gradient(135deg, #B80C24 0%, #7B0516 100%);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+      box-shadow: 0 12px 24px rgba(184, 12, 36, 0.2);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .mini-card-banner:active { transform: scale(0.985); }
+
+    /* Transactions List */
+    .tx-card {
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .tx-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .tx-item:last-child { border-bottom: none; }
+    .tx-item:active { background: var(--bg-subtle); }
+
+    .tx-left { display: flex; align-items: center; gap: 13px; }
+
+    .tx-icon {
+      width: 42px; height: 42px; border-radius: 14px;
+      background: var(--bg-subtle);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-primary); flex-shrink: 0;
+    }
+
+    .tx-icon.credit { background: var(--success-soft); color: var(--success); }
+    .tx-icon.accent { background: var(--accent-soft); color: var(--accent); }
+
+    .tx-title { font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 2px; }
+    .tx-sub { font-size: 11.5px; color: var(--text-muted); }
+    .tx-amount { font-size: 14.5px; font-weight: 700; text-align: right; }
+    .tx-amount.positive { color: var(--success); }
+    .tx-status { font-size: 11px; color: var(--text-muted); text-align: right; margin-top: 2px; }
+
+    /* ================= CARDS VIEW ================= */
+    .cards-carousel {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding-bottom: 14px;
+      margin: 0 -18px 14px;
+      padding-left: 18px;
+      padding-right: 18px;
+      scrollbar-width: none;
+    }
+
+    .cards-carousel::-webkit-scrollbar { display: none; }
+
+    .bank-card {
+      flex: 0 0 88%;
+      scroll-snap-align: center;
+      border-radius: 22px;
+      padding: 22px;
+      color: #FFFFFF;
+      position: relative;
+      overflow: hidden;
+      min-height: 204px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: filter 0.3s ease;
+    }
+
+    .bank-card.crimson {
+      background: linear-gradient(135deg, #C8102E 0%, #8A061A 55%, #5C0310 100%);
+      box-shadow: var(--shadow-card);
+    }
+
+    .bank-card.obsidian {
+      background: linear-gradient(135deg, #232730 0%, #111318 100%);
+      box-shadow: 0 16px 32px rgba(17, 19, 24, 0.25);
+    }
+
+    .bank-card.silver {
+      background: linear-gradient(135deg, #525966 0%, #2C313A 100%);
+      box-shadow: 0 16px 32px rgba(44, 49, 58, 0.22);
+    }
+
+    .bank-card.frozen { filter: grayscale(0.75) brightness(0.9); }
+
+    .frozen-pill {
+      position: absolute;
+      top: 18px; right: 18px;
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(8px);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px; font-weight: 700;
+      letter-spacing: 0.04em; text-transform: uppercase;
+    }
+
+    .card-pattern {
+      position: absolute;
+      right: -30px; bottom: -30px;
+      opacity: 0.14; pointer-events: none;
+    }
+
+    .card-top-row { display: flex; align-items: center; justify-content: space-between; }
+
+    .card-brand-label {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700; font-size: 15.5px; letter-spacing: -0.02em;
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    .card-chip-row { display: flex; align-items: center; gap: 12px; margin: 14px 0 8px; }
+
+    .card-number-display {
+      font-family: 'Plus Jakarta Sans', monospace;
+      font-size: 17.5px; font-weight: 600; letter-spacing: 0.1em;
+      margin-bottom: 16px;
+    }
+
+    .card-bottom-row { display: flex; align-items: flex-end; justify-content: space-between; }
+
+    .card-holder-label {
+      font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.08em;
+      opacity: 0.75; margin-bottom: 2px;
+    }
+
+    .card-holder-name {
+      font-size: 13px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+    }
+
+    .card-exp-group { display: flex; gap: 16px; text-align: right; }
+
+    .card-quick-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .card-mini-btn {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .control-panel {
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      padding: 6px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .control-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .control-row:last-child { border-bottom: none; }
+
+    .control-info { display: flex; align-items: center; gap: 12px; }
+
+    .control-icon {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: var(--bg-subtle);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-primary);
+    }
+
+    .limit-slider {
+      width: 100%;
+      accent-color: var(--accent);
+      margin-top: 8px;
+      cursor: pointer;
+    }
+
+    /* Toggle Switch */
+    .switch { position: relative; display: inline-block; width: 46px; height: 26px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0;
+      background-color: #DDE1E8; transition: 0.25s; border-radius: 26px;
+    }
+    .slider:before {
+      position: absolute; content: ""; height: 20px; width: 20px;
+      left: 3px; bottom: 3px; background-color: white;
+      transition: 0.25s; border-radius: 50%; box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+    }
+    input:checked + .slider { background-color: var(--accent); }
+    input:checked + .slider:before { transform: translateX(20px); }
+
+    /* ================= PAYMENTS VIEW ================= */
+    .recipient-strip {
+      display: flex; gap: 14px; overflow-x: auto;
+      padding: 4px 0 16px; scrollbar-width: none;
+    }
+
+    .recipient-chip {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 6px; background: none; border: none; cursor: pointer; flex-shrink: 0;
+    }
+
+    .recipient-avatar {
+      width: 48px; height: 48px; border-radius: 50%;
+      background: var(--bg-surface); border: 1.5px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 13.5px; color: var(--text-primary);
+      transition: all 0.2s;
+    }
+
+    .recipient-chip.selected .recipient-avatar {
+      border-color: var(--accent); background: var(--accent-soft); color: var(--accent);
+    }
+
+    .recipient-name { font-size: 11.5px; font-weight: 500; color: var(--text-secondary); }
+
+    .surface-card {
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
+
+    .bills-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .bill-tile {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s;
+    }
+
+    .bill-tile:active { transform: scale(0.97); }
+
+    /* ================= INSIGHTS & PROFILE ================= */
+    .summary-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .spending-bars { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
+    .bar-row-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+
+    /* ================= BOTTOM NAVIGATION ================= */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: calc(var(--nav-height) + var(--safe-bottom));
+      padding-bottom: var(--safe-bottom);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 50;
+    }
+
+    .nav-btn {
+      background: none; border: none;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; color: var(--text-muted); font-size: 11px; font-weight: 600;
+      cursor: pointer; transition: color 0.2s;
+    }
+
+    .nav-btn.active { color: var(--accent); }
+
+    /* ================= MODALS / BOTTOM SHEETS ================= */
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(17, 19, 24, 0.45);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+
+    .bottom-sheet {
+      width: 100%; max-width: 480px;
+      background: var(--bg-surface);
+      border-radius: 26px 26px 0 0;
+      padding: 12px 22px calc(28px + var(--safe-bottom));
+      animation: fadeSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      max-height: 86dvh;
+      overflow-y: auto;
+    }
+
+    .sheet-handle {
+      width: 40px; height: 4px; background: #DDE1E8;
+      border-radius: 4px; margin: 0 auto 18px;
+    }
+
+    .filter-pills {
+      display: flex; gap: 8px; margin-bottom: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      top: calc(16px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text-primary);
+      color: #FFFFFF;
+      padding: 11px 18px;
+      border-radius: 30px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.18);
+      z-index: 200;
+      animation: fadeSlideUp 0.2s ease;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== AUTHENTICATION SCREEN ==================== -->
+    <section id="auth-screen" class="auth-container">
+      <div>
+        <div class="brand-header">
+          <svg width="38" height="38" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="40" height="40" rx="12" fill="#B80C24"/>
+            <path d="M9.5 13L15.2 27.5L20 17L24.8 27.5L30.5 13" stroke="white" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="20" cy="11.5" r="2" fill="#FFD1D8"/>
+          </svg>
+          <div class="brand-wordmark">Santandar<span>Bank</span></div>
+        </div>
+
+        <div class="auth-hero-illu">
+          <div>
+            <h2>Intelligent European Banking</h2>
+            <p>Accounts, smart savings vaults, multi-currency balances, and instant transfers in one refined app.</p>
+          </div>
+          <svg width="64" height="64" viewBox="0 0 68 68" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
+            <rect x="6" y="16" width="56" height="36" rx="8" fill="#B80C24"/>
+            <rect x="13" y="24" width="10" height="7" rx="2" fill="#FFE0E5"/>
+            <path d="M13 42H33" stroke="rgba(255,255,255,0.75)" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="51" cy="41" r="4.5" fill="rgba(255,255,255,0.85)"/>
+            <circle cx="45" cy="41" r="4.5" fill="rgba(255,209,216,0.65)"/>
+          </svg>
+        </div>
+
+        <div class="segmented-tabs" id="auth-tabs">
+          <button type="button" class="segmented-tab active" id="tab-signin" onclick="switchAuthMode('signin')">Sign In</button>
+          <button type="button" class="segmented-tab" id="tab-signup" onclick="switchAuthMode('signup')">Open Account</button>
+        </div>
+
+        <div id="auth-error" class="auth-error hidden"></div>
+
+        <!-- Sign In Form -->
+        <form id="signin-form" onsubmit="handleSignIn(event)">
+          <div class="form-group">
+            <label class="form-label" for="signin-email">Email Address</label>
+            <input id="signin-email" type="email" class="form-input" placeholder="name@example.com" required autocomplete="email" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="signin-password">Password</label>
+            <div class="input-wrap">
+              <input id="signin-password" type="password" class="form-input" placeholder="Enter your password" required autocomplete="current-password" />
+              <button type="button" class="input-action" onclick="togglePass('signin-password', this)">Show</button>
+            </div>
+          </div>
+          <button type="submit" class="btn-primary" style="margin-top:8px;">Sign In to Santandar Bank</button>
+          <button type="button" class="section-link" style="display:block; margin:14px auto 0;" onclick="switchAuthMode('reset')">Forgot password?</button>
+        </form>
+
+        <!-- Sign Up Form -->
+        <form id="signup-form" class="hidden" onsubmit="handleSignUp(event)">
+          <div class="form-group">
+            <label class="form-label" for="signup-name">Full Name (Displayed on Card & Account)</label>
+            <input id="signup-name" type="text" class="form-input" placeholder="e.g. Elena Rostova" required minlength="2" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="signup-email">Email Address</label>
+            <input id="signup-email" type="email" class="form-input" placeholder="name@example.com" required autocomplete="email" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="signup-password">Create Password</label>
+            <div class="input-wrap">
+              <input id="signup-password" type="password" class="form-input" placeholder="Minimum 6 characters" required minlength="6" autocomplete="new-password" />
+              <button type="button" class="input-action" onclick="togglePass('signup-password', this)">Show</button>
+            </div>
+          </div>
+          <button type="submit" class="btn-primary" style="margin-top:8px;">Create Wisdo Account</button>
+        </form>
+
+        <form id="reset-password-form" class="hidden" onsubmit="handlePasswordReset(event)">
+          <h2 style="font-size:19px; font-weight:800; margin-bottom:8px;">Reset your password</h2>
+          <p style="font-size:13px; color:var(--text-secondary); margin-bottom:16px;">We’ll email you a secure password-reset link.</p>
+          <div class="form-group">
+            <label class="form-label" for="reset-email">Email Address</label>
+            <input id="reset-email" type="email" class="form-input" placeholder="name@example.com" required autocomplete="email" />
+          </div>
+          <button type="submit" class="btn-primary" style="margin-top:8px;">Send Reset Link</button>
+          <button type="button" class="section-link" style="display:block; margin:14px auto 0;" onclick="switchAuthMode('signin')">Back to sign in</button>
+        </form>
+
+        <form id="update-password-form" class="hidden" onsubmit="handlePasswordUpdate(event)">
+          <h2 style="font-size:19px; font-weight:800; margin-bottom:8px;">Choose a new password</h2>
+          <div class="form-group">
+            <label class="form-label" for="new-password">New Password</label>
+            <input id="new-password" type="password" class="form-input" required minlength="6" autocomplete="new-password" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="confirm-password">Confirm New Password</label>
+            <input id="confirm-password" type="password" class="form-input" required minlength="6" autocomplete="new-password" />
+          </div>
+          <button type="submit" class="btn-primary" style="margin-top:8px;">Update Password</button>
+        </form>
+      </div>
+
+      <div class="auth-footer">
+        Bank safely with Wisdo
+      </div>
+    </section>
+
+    <!-- ==================== AUTHENTICATED APP ==================== -->
+    <section id="app-screen" class="hidden" style="display:flex; flex-direction:column; min-height:100dvh;">
+      <main class="main-viewport">
+
+        <!-- VIEW 1: HOME DASHBOARD -->
+        <div id="view-home" class="animate-in">
+          <div class="top-bar">
+            <div class="user-greeting">
+              <div class="avatar-circle" id="user-initials">SB</div>
+              <div>
+                <div class="greeting-sub" id="greeting-time">Good day,</div>
+                <div class="greeting-name" id="display-user-name">User</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="icon-btn" onclick="openNotifications()" aria-label="Notifications">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                </svg>
+                <span class="notif-dot"></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Balance Card -->
+          <div class="balance-card">
+            <div class="account-pill-row">
+              <button type="button" class="account-switcher" onclick="toggleAccountType()">
+                <span class="dot"></span>
+                <span id="active-account-label">Santandar Everyday •••• 4829</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <button type="button" class="eye-toggle" onclick="toggleBalanceVisibility()" aria-label="Toggle balance visibility">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="balance-label">Account Balance</div>
+            <div class="balance-amount" id="balance-display">€142.00</div>
+
+            <!-- Multi-Currency Display Switcher -->
+            <div class="currency-pills">
+              <button type="button" class="curr-pill active" onclick="setDisplayCurrency('EUR', this)">EUR €</button>
+              <button type="button" class="curr-pill" onclick="setDisplayCurrency('USD', this)">USD $</button>
+              <button type="button" class="curr-pill" onclick="setDisplayCurrency('GBP', this)">GBP £</button>
+            </div>
+
+            <div class="balance-meta">
+              <span id="account-iban-short" onclick="copyText('WD88 0014 2940 4829', 'Account number copied')" style="cursor:pointer;">
+                ID: WD88 •••• 4829 ❐
+              </span>
+              <span class="badge-trend">+4.2% this month</span>
+            </div>
+          </div>
+
+          <!-- Quick Actions -->
+          <div class="quick-actions">
+            <button type="button" class="action-item" onclick="switchTab('payments')">
+              <div class="action-circle">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </div>
+              <span class="action-label">Send</span>
+            </button>
+            <button type="button" class="action-item" onclick="openTopUpSheet()">
+              <div class="action-circle">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </div>
+              <span class="action-label">Add Money</span>
+            </button>
+            <button type="button" class="action-item" onclick="openRequestSheet()">
+              <div class="action-circle">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3z"/><path d="M20 14v7h-7"/></svg>
+              </div>
+              <span class="action-label">Request</span>
+            </button>
+            <button type="button" class="action-item" onclick="switchTab('insights')">
+              <div class="action-circle">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+              </div>
+              <span class="action-label">Insights</span>
+            </button>
+          </div>
+
+          <!-- Savings Vaults -->
+          <div class="section-header">
+            <h2 class="section-title">Savings Vaults</h2>
+            <button type="button" class="section-link" onclick="openNewVaultModal()">+ New Goal</button>
+          </div>
+          <div class="vaults-scroll" id="vaults-list"></div>
+
+          <!-- Compact Card Widget -->
+          <div class="mini-card-banner" onclick="switchTab('cards')">
+            <div>
+              <div style="font-size:11px; opacity:0.8; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:3px;">Wisdo Classic Debit</div>
+              <div style="font-size:15px; font-weight:700;" id="mini-card-holder">CARDHOLDER</div>
+              <div style="font-size:12.5px; opacity:0.9; margin-top:2px;">•••• •••• •••• 4829</div>
+            </div>
+            <div>
+              <span style="font-size:12px; font-weight:600; background:rgba(255,255,255,0.18); padding:6px 12px; border-radius:20px;">Manage</span>
+            </div>
+          </div>
+
+          <!-- Recent Transactions -->
+          <div class="section-header">
+            <h2 class="section-title">Recent Activity </h2>
+            <button type="button" class="section-link" onclick="openAllTransactions()">See all</button>
+          </div>
+          <div class="tx-card" id="home-tx-list"></div>
+        </div>
+
+        <!-- VIEW 2: CARDS -->
+        <div id="view-cards" class="hidden animate-in">
+          <div class="top-bar">
+            <h1 style="font-size:24px; font-weight:800;">My Cards</h1>
+            <button type="button" class="section-link" onclick="openCreateVirtualCard()">+ Virtual Card</button>
+          </div>
+
+          <div class="cards-carousel" id="cards-carousel"></div>
+
+          <!-- Card Quick Actions -->
+          <div class="card-quick-bar">
+            <button type="button" class="card-mini-btn" onclick="openPinModal()">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              View PIN
+            </button>
+            <button type="button" class="card-mini-btn" onclick="copyText('4921 8840 3102 4829', 'Debit card number copied')">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              Copy Card
+            </button>
+            <button type="button" class="card-mini-btn" onclick="openCreateVirtualCard()">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Add Virtual
+            </button>
+          </div>
+
+          <div class="section-header">
+            <h2 class="section-title">Card Security & Limits</h2>
+          </div>
+
+          <div class="control-panel">
+            <div class="control-row">
+              <div class="control-info">
+                <div class="control-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </div>
+                <div>
+                  <div style="font-size:14.5px; font-weight:600;">Show Card Details</div>
+                  <div style="font-size:12px; color:var(--text-muted);">Reveal 16-digit number & CVV</div>
+                </div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="toggle-card-details" onchange="toggleCardNumbers(this.checked)">
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="control-row">
+              <div class="control-info">
+                <div class="control-icon" style="color:var(--accent); background:var(--accent-soft);">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/></svg>
+                </div>
+                <div>
+                  <div style="font-size:14.5px; font-weight:600;">Freeze Debit Card</div>
+                  <div style="font-size:12px; color:var(--text-muted);">Temporarily block all transactions</div>
+                </div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="toggle-freeze" onchange="toggleFreezeCard(this.checked)">
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="control-row">
+              <div class="control-info">
+                <div class="control-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                </div>
+                <div>
+                  <div style="font-size:14.5px; font-weight:600;">Online & International</div>
+                  <div style="font-size:12px; color:var(--text-muted);">Enable global e-commerce</div>
+                </div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="toggle-online-pay" checked onchange="updateSetting('onlinePayments', this.checked)">
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="control-row">
+              <div class="control-info">
+                <div class="control-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.5 16.5a6.5 6.5 0 0 1 0-9"/><path d="M12 19a10 10 0 0 1 0-14"/><path d="M15.5 21.5a13.5 13.5 0 0 1 0-19"/></svg>
+                </div>
+                <div>
+                  <div style="font-size:14.5px; font-weight:600;">Contactless Tap & Pay</div>
+                  <div style="font-size:12px; color:var(--text-muted);">NFC payments in stores</div>
+                </div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="toggle-contactless" checked onchange="updateSetting('contactless', this.checked)">
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="control-row" style="flex-direction:column; align-items:stretch;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:14px; font-weight:600;">Monthly Spending Limit</span>
+                <span style="font-size:14px; font-weight:700; color:var(--accent);" id="limit-value-label">€5,000</span>
+              </div>
+              <input type="range" min="500" max="15000" step="250" value="5000" class="limit-slider" id="spending-limit-slider" oninput="updateSpendingLimit(this.value)" />
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 3: PAYMENTS -->
+        <div id="view-payments" class="hidden animate-in">
+          <div class="top-bar">
+            <h1 style="font-size:24px; font-weight:800;">Payments</h1>
+            <button type="button" class="section-link" onclick="openRequestSheet()">Request Money</button>
+          </div>
+
+          <div class="segmented-tabs">
+            <button type="button" class="segmented-tab active" id="pay-tab-send" onclick="switchPayMode('send')">Bank Transfer</button>
+            <button type="button" class="segmented-tab" id="pay-tab-bills" onclick="switchPayMode('bills')">Pay Bills</button>
+          </div>
+
+          <!-- Send Transfer Subview -->
+          <div id="pay-mode-send">
+            <div class="section-header">
+              <h2 class="section-title">Quick Recipients</h2>
+            </div>
+
+            <div class="recipient-strip">
+              <button type="button" class="recipient-chip" onclick="selectRecipient(this, 'Lukas Weber', 'WD91 0042 8810 1120')">
+                <div class="recipient-avatar">LW</div>
+                <span class="recipient-name">Lukas</span>
+              </button>
+              <button type="button" class="recipient-chip" onclick="selectRecipient(this, 'Clara Moreau', 'WD74 0019 5521 3044')">
+                <div class="recipient-avatar">CM</div>
+                <span class="recipient-name">Clara</span>
+              </button>
+              <button type="button" class="recipient-chip" onclick="selectRecipient(this, 'Mateo Silva', 'WD33 0081 2290 7741')">
+                <div class="recipient-avatar">MS</div>
+                <span class="recipient-name">Mateo</span>
+              </button>
+              <button type="button" class="recipient-chip" onclick="selectRecipient(this, 'Sofia Lindqvist', 'WD58 0021 9044 6102')">
+                <div class="recipient-avatar">SL</div>
+                <span class="recipient-name">Sofia</span>
+              </button>
+              <button type="button" class="recipient-chip" onclick="selectRecipient(this, 'Noah Becker', 'WD12 0076 4412 8809')">
+                <div class="recipient-avatar">NB</div>
+                <span class="recipient-name">Noah</span>
+              </button>
+            </div>
+
+            <form class="surface-card" onsubmit="handleTransfer(event)">
+              <div class="form-group">
+                <label class="form-label" for="tx-recipient">Recipient Name</label>
+                <input id="tx-recipient" type="text" class="form-input" placeholder="Full name or business" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="tx-account">Account / Reference Number</label>
+                <input id="tx-account" type="text" class="form-input" placeholder="e.g. WD91 0042 8810 1120" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="tx-amount">Amount (EUR €)</label>
+                <input id="tx-amount" type="number" step="0.01" min="1" class="form-input" placeholder="0.00" required style="font-size:20px; font-weight:700;" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="tx-note">Payment Note (Optional)</label>
+                <input id="tx-note" type="text" class="form-input" placeholder="Dinner, rent, invoice..." />
+              </div>
+              <button type="submit" class="btn-primary">Confirm & Send Transfer</button>
+            </form>
+          </div>
+
+          <!-- Pay Bills Subview -->
+          <div id="pay-mode-bills" class="hidden">
+            <div class="section-header">
+              <h2 class="section-title">Utilities & Services</h2>
+            </div>
+            <div class="bills-grid">
+              <button type="button" class="bill-tile" onclick="openBillPaySheet('EuroGrid Power', 'Electricity Bill', 78.40)">
+                <div class="vault-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+                <div style="font-size:14px; font-weight:700;">Electricity</div>
+                <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">Due: €78.40</div>
+              </button>
+              <button type="button" class="bill-tile" onclick="openBillPaySheet('FiberNet Mobile', 'Internet & Data', 44.99)">
+                <div class="vault-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg></div>
+                <div style="font-size:14px; font-weight:700;">Fiber & Mobile</div>
+                <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">Due: €44.99</div>
+              </button>
+              <button type="button" class="bill-tile" onclick="openBillPaySheet('AquaCity Water', 'Water Utility', 32.15)">
+                <div class="vault-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg></div>
+                <div style="font-size:14px; font-weight:700;">City Water</div>
+                <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">Due: €32.15</div>
+              </button>
+              <button type="button" class="bill-tile" onclick="openBillPaySheet('ShieldHealth Plus', 'Health Insurance', 129.00)">
+                <div class="vault-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+                <div style="font-size:14px; font-weight:700;">Insurance</div>
+                <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">Due: €129.00</div>
+              </button>
+            </div>
+
+            <div class="section-header">
+              <h2 class="section-title">Scheduled Payments</h2>
+            </div>
+            <div class="tx-card">
+              <div class="tx-item">
+                <div class="tx-left">
+                  <div class="tx-icon accent"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+                  <div>
+                    <div class="tx-title">Apartment Lease</div>
+                    <div class="tx-sub">Monthly on 1st • Auto-Debit</div>
+                  </div>
+                </div>
+                <div>
+                  <div class="tx-amount">€950.00</div>
+                  <div class="tx-status">Active</div>
+                </div>
+              </div>
+              <div class="tx-item">
+                <div class="tx-left">
+                  <div class="tx-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+                  <div>
+                    <div class="tx-title">Cloud Workspace Pro</div>
+                    <div class="tx-sub">Monthly on 14th • Card •••• 4829</div>
+                  </div>
+                </div>
+                <div>
+                  <div class="tx-amount">€19.99</div>
+                  <div class="tx-status">Active</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 4: INSIGHTS & PROFILE -->
+        <div id="view-insights" class="hidden animate-in">
+          <div class="top-bar">
+            <h1 style="font-size:24px; font-weight:800;">Insights & Profile</h1>
+            <button type="button" class="section-link" onclick="openStatementModal()">Statement</button>
+          </div>
+
+          <div class="summary-pair">
+            <div class="stat-box">
+              <div style="font-size:12px; color:var(--text-secondary);">Total Income</div>
+              <div style="font-size:20px; font-weight:800; color:var(--success); margin-top:4px;" id="insights-total-income">€0.00</div>
+            </div>
+            <div class="stat-box">
+              <div style="font-size:12px; color:var(--text-secondary);">Total Spent</div>
+              <div style="font-size:20px; font-weight:800; color:var(--accent); margin-top:4px;" id="insights-total-spent">€0.00</div>
+            </div>
+          </div>
+
+          <div class="surface-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <h2 style="font-size:15.5px; font-weight:700;">Live Spending Breakdown</h2>
+              <span class="badge-trend" style="background:var(--accent-soft); color:var(--accent);">Calculated Live</span>
+            </div>
+            <div class="spending-bars" id="live-spending-bars"></div>
+          </div>
+
+          <div class="section-header">
+            <h2 class="section-title">Account Information</h2>
+          </div>
+
+          <div class="control-panel" style="margin-bottom:18px;">
+            <div class="control-row">
+              <div>
+                <div style="font-size:11.5px; color:var(--text-muted);">Account Holder</div>
+                <div style="font-size:14.5px; font-weight:600;" id="profile-name">—</div>
+              </div>
+              <span class="badge-trend">Real</span>
+            </div>
+            <div class="control-row">
+              <div>
+                <div style="font-size:11.5px; color:var(--text-muted);">Registered Email</div>
+                <div style="font-size:14px; font-weight:600;" id="profile-email">—</div>
+              </div>
+            </div>
+            <div class="control-row">
+              <div>
+                <div style="font-size:11.5px; color:var(--text-muted);">Santandar Account Number</div>
+                <div style="font-size:14px; font-weight:600; font-family:monospace;">SD88 0014 2940 4829</div>
+              </div>
+              <button type="button" class="section-link" onclick="copyText('SD88 0014 2940 4829', 'Account number copied')">Copy</button>
+            </div>
+            <div class="control-row">
+              <div>
+                <div style="font-size:11.5px; color:var(--text-muted);">Network Routing Code</div>
+                <div style="font-size:14px; font-weight:600; font-family:monospace;">SBANKEURX</div>
+              </div>
+              <button type="button" class="section-link" onclick="copyText('SBANKEURX', 'Routing code copied')">Copy</button>
+            </div>
+          </div>
+
+          <div class="section-header">
+            <h2 class="section-title">Beneficiary Details </h2>
+          </div>
+          <div class="control-panel" style="margin-bottom:18px;">
+            <div class="control-row">
+              <div>
+                <div style="font-size:11.5px; color:var(--text-muted);">Account Name</div>
+                <div style="font-size:14px; font-weight:600;">ECOmove GmbH</div>
+              </div>
+            </div>
+            <div class="control-row">
+              <div>
+                <div style="font-size:11.5px; color:var(--text-muted);">Account Number / IBAN</div>
+                <div style="font-size:14px; font-weight:600; font-family:monospace;">ES2900490845192110539226</div>
+              </div>
+            </div>
+            <div class="control-row">
+              <div>
+                <div style="font-size:11.5px; color:var(--text-muted);">SWIFT/BIC</div>
+                <div style="font-size:14px; font-weight:600; font-family:monospace;">BSCHESMM</div>
+              </div>
+            </div>
+            <div class="control-row">
+              <div>
+                <div style="font-size:11.5px; color:var(--text-muted);">Address</div>
+                <div style="font-size:14px; font-weight:600;">Barcelona, Spain</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-header">
+            <h2 class="section-title">Security & Support</h2>
+          </div>
+
+          <div class="control-panel" style="margin-bottom:18px;">
+            <div class="control-row">
+              <div>
+                <div style="font-size:14px; font-weight:600;">Biometric Unlock</div>
+                <div style="font-size:12px; color:var(--text-muted);">Face ID / Touch ID preference</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="toggle-biometrics" checked onchange="updateSetting('biometrics', this.checked)">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="control-row" style="cursor:pointer;" onclick="openSupportModal()">
+              <div>
+                <div style="font-size:14px; font-weight:600;">24/7 Wisdo Concierge Support</div>
+                <div style="font-size:12px; color:var(--text-muted);">Help center, disputes & card support</div>
+              </div>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+            </div>
+            <div class="control-row" style="cursor:pointer;" onclick="resetDemoData()">
+              <div>
+                <div style="font-size:14px; font-weight:600;">Reset Ledger</div>
+                <div style="font-size:12px; color:var(--text-muted);">Restore starter balances and transactions</div>
+              </div>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+            </div>
+          </div>
+
+          <button type="button" class="btn-secondary" style="color:var(--accent); border-color:var(--accent-border);" onclick="handleSignOut()">
+            Sign Out of Santandar Bank
+          </button>
+        </div>
+      </main>
+
+      <!-- Bottom Navigation -->
+      <nav class="bottom-nav">
+        <button type="button" class="nav-btn active" data-tab="home" onclick="switchTab('home')">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Home</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="cards" onclick="switchTab('cards')">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+          <span>Cards</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="payments" onclick="switchTab('payments')">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          <span>Payments</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="insights" onclick="switchTab('insights')">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>Profile</span>
+        </button>
+      </nav>
+    </section>
+
+    <!-- ==================== MODAL BOTTOM SHEET ==================== -->
+    <div id="modal-backdrop" class="modal-backdrop hidden" onclick="closeModal(event)">
+      <div class="bottom-sheet" onclick="event.stopPropagation()">
+        <div class="sheet-handle"></div>
+        <div id="modal-content"></div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./supabase-config.js"></script>
+  <script>
+    const LEGACY_USERS_STORAGE_KEYS = ['santandar_bank_users_v1', 'Santandar_bank_users_v1'];
+    const LEGACY_SESSION_STORAGE_KEYS = ['santandar_bank_session_v1', 'Santandar_bank_session_v1'];
+    const LEGACY_PROFILES_STORAGE_KEY = 'Santandar_legacy_profiles_v1';
+    const TRANSACTION_DATA_VERSION = 2;
+    const BALANCE_DATA_VERSION = 1;
+    const USER_DATA_TABLE = 'wisdo_user_data';
+    const SUPABASE_CONFIG_HELP = 'Set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY in GitHub Actions variables, or configure supabase-config.js for local preview.';
+
+    let currentUser = null;
+    let authUser = null;
+    let supabaseClient = null;
+    let userDataWriteQueue = Promise.resolve();
+    let balanceHidden = false;
+    let activeAccountIndex = 0; // 0 = Everyday, 1 = Vault Savings
+    let displayCurrency = 'EUR';
+    let showCardDetails = false;
+
+    const CURRENCY_CONFIG = {
+      EUR: { symbol: '€', rate: 1.0 },
+      USD: { symbol: '$', rate: 1.08 },
+      GBP: { symbol: '£', rate: 0.85 }
+    };
+
+    const DEFAULT_TRANSACTIONS = [
+      { id: 'tx1', title: 'bismarck flight', category: 'Travel', date: 'Dec 17, 2026', amount: -400, type: 'travel', status: 'completed' },
+      { id: 'tx2', title: 'World wide trading', category: 'Transfer', date: 'Dec 15, 2026', amount: -4000, type: 'transfer', status: 'completed' },
+      { id: 'tx3', title: 'Nicolás', category: 'Transfer', date: 'Dec 14, 2026', amount: -300, type: 'transfer', status: 'completed' },
+      { id: 'tx4', title: 'Marisol', category: 'Transfer', date: 'Dec 14, 2026', amount: -74, type: 'transfer', status: 'completed' },
+      { id: 'tx5', title: 'Ximena', category: 'Transfer', date: 'Dec 13, 2026', amount: -100, type: 'transfer', status: 'completed' }
+    ];
+
+    const DEFAULT_VAULTS = [
+      { id: 'v1', name: 'Emergency Fund', saved: 3200, goal: 5000 },
+      { id: 'v2', name: 'Lisbon Holiday', saved: 1450, goal: 2000 }
+    ];
+
+    window.addEventListener('DOMContentLoaded', initializeAuth);
+
+    async function initializeAuth() {
+      updateGreetingTime();
+      try {
+        const migrationWarning = migrateLegacyLocalProfiles();
+        const config = window.WISDO_SUPABASE_CONFIG;
+        if (!window.supabase || typeof window.supabase.createClient !== 'function' ||
+            !config || !config.url || !config.publishableKey) {
+          showAuth();
+          showAuthError(migrationWarning ? `${migrationWarning} ${SUPABASE_CONFIG_HELP}` : SUPABASE_CONFIG_HELP);
+          return;
+        }
+
+        supabaseClient = window.supabase.createClient(config.url, config.publishableKey, {
+          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+        });
+        supabaseClient.auth.onAuthStateChange((event, session) => {
+          if (event === 'SIGNED_OUT') {
+            authUser = null;
+            currentUser = null;
+            showAuth();
+            switchAuthMode('signin');
+          } else if (event === 'PASSWORD_RECOVERY') {
+            authUser = session?.user || authUser;
+            showAuth();
+            switchAuthMode('update-password');
+          }
+        });
+
+        const { data, error } = await supabaseClient.auth.getSession();
+        if (error) throw error;
+        if (window.location.hash.includes('type=recovery')) {
+          authUser = data.session?.user || null;
+          showAuth();
+          switchAuthMode('update-password');
+          return;
+        }
+        if (data.session) {
+          await loadAuthenticatedUser(data.session.user);
+        } else {
+          showAuth();
+          if (migrationWarning) showAuthError(migrationWarning);
+        }
+      } catch (error) {
+        console.error('Supabase initialization failed:', error);
+        showAuth();
+        showAuthError(error.message || 'Could not initialize Supabase authentication.');
+      }
+    }
+
+    function migrateLegacyLocalProfiles() {
+      let profiles = Object.create(null);
+      const savedProfiles = localStorage.getItem(LEGACY_PROFILES_STORAGE_KEY);
+      if (savedProfiles) {
+        try {
+          const parsed = JSON.parse(savedProfiles);
+          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) profiles = parsed;
+        } catch (error) {
+          console.error('Discarding unreadable legacy profile data:', error);
+          localStorage.removeItem(LEGACY_PROFILES_STORAGE_KEY);
+        }
+      }
+
+      for (const profile of Object.values(profiles)) {
+        if (profile && typeof profile === 'object') delete profile.password;
+      }
+
+      let migrationError = null;
+      for (const storageKey of LEGACY_USERS_STORAGE_KEYS) {
+        const savedUsers = localStorage.getItem(storageKey);
+        if (!savedUsers) continue;
+        let users;
+        try {
+          users = JSON.parse(savedUsers) || {};
+        } catch (error) {
+          console.error('Discarding unreadable legacy login data:', error);
+          localStorage.removeItem(storageKey);
+          migrationError = 'Old local login data was removed. Create a Supabase account to continue.';
+          continue;
+        }
+
+        for (const [email, user] of Object.entries(users)) {
+          if (!user || typeof user !== 'object') continue;
+          const safeProfile = { ...user };
+          delete safeProfile.password;
+          profiles[email.toLowerCase()] = safeProfile;
+        }
+
+        try {
+          localStorage.setItem(LEGACY_PROFILES_STORAGE_KEY, JSON.stringify(profiles));
+        } catch (error) {
+          console.error('Could not retain password-free legacy profiles:', error);
+          localStorage.removeItem(storageKey);
+          migrationError = 'Old local passwords were removed, but saved profile data could not be retained.';
+          continue;
+        }
+        localStorage.removeItem(storageKey);
+      }
+
+      for (const storageKey of LEGACY_SESSION_STORAGE_KEYS) localStorage.removeItem(storageKey);
+      return migrationError;
+    }
+
+    function readLegacyProfile(email) {
+      const savedProfiles = localStorage.getItem(LEGACY_PROFILES_STORAGE_KEY);
+      if (!savedProfiles) return null;
+      const profiles = JSON.parse(savedProfiles);
+      const profile = profiles[email.toLowerCase()];
+      if (!profile || typeof profile !== 'object') return null;
+      const safeProfile = { ...profile };
+      delete safeProfile.password;
+      return safeProfile;
+    }
+
+    function removeLegacyProfile(email) {
+      const savedProfiles = localStorage.getItem(LEGACY_PROFILES_STORAGE_KEY);
+      if (!savedProfiles) return;
+      const profiles = JSON.parse(savedProfiles);
+      delete profiles[email.toLowerCase()];
+      if (Object.keys(profiles).length) {
+        localStorage.setItem(LEGACY_PROFILES_STORAGE_KEY, JSON.stringify(profiles));
+      } else {
+        localStorage.removeItem(LEGACY_PROFILES_STORAGE_KEY);
+      }
+    }
+
+    function normalizeUser(user, email) {
+      const normalized = { ...user };
+      delete normalized.password;
+      normalized.email = email || normalized.email || '';
+      normalized.name = typeof normalized.name === 'string' && normalized.name.trim()
+        ? normalized.name.trim()
+        : normalized.email.split('@')[0] || 'Wisdo User';
+      if (normalized.transactionDataVersion !== TRANSACTION_DATA_VERSION) {
+        normalized.transactions = [...DEFAULT_TRANSACTIONS];
+        normalized.transactionDataVersion = TRANSACTION_DATA_VERSION;
+      } else if (!Array.isArray(normalized.transactions)) {
+        normalized.transactions = [...DEFAULT_TRANSACTIONS];
+      }
+      if (normalized.balanceDataVersion !== BALANCE_DATA_VERSION) {
+        normalized.checkingBalance = 142;
+        normalized.balanceDataVersion = BALANCE_DATA_VERSION;
+      }
+      if (typeof normalized.checkingBalance !== 'number') normalized.checkingBalance = 142;
+      if (typeof normalized.savingsBalance !== 'number') normalized.savingsBalance = 24900;
+      if (!Array.isArray(normalized.vaults)) normalized.vaults = JSON.parse(JSON.stringify(DEFAULT_VAULTS));
+      if (!Array.isArray(normalized.virtualCards)) normalized.virtualCards = [];
+      if (typeof normalized.spendingLimit !== 'number') normalized.spendingLimit = 5000;
+      if (!normalized.settings) normalized.settings = { onlinePayments: true, contactless: true, biometrics: true };
+      return normalized;
+    }
+
+    async function loadAuthenticatedUser(user) {
+      if (!user || !user.id || !user.email) throw new Error('Supabase returned an incomplete user session.');
+      authUser = user;
+      const { data, error } = await supabaseClient
+        .from(USER_DATA_TABLE)
+        .select('display_name, app_data')
+        .eq('user_id', user.id)
+        .maybeSingle();
+      if (error) throw error;
+
+      let legacyProfile = null;
+      if (data) {
+        currentUser = normalizeUser({
+          ...data.app_data,
+          name: data.display_name,
+          email: user.email
+        }, user.email);
+      } else {
+        legacyProfile = readLegacyProfile(user.email);
+        currentUser = normalizeUser(legacyProfile || {
+          name: user.user_metadata?.full_name || user.email.split('@')[0],
+          email: user.email,
+          checkingBalance: 142,
+          savingsBalance: 24900,
+          cardFrozen: false,
+          transactions: [...DEFAULT_TRANSACTIONS]
+        }, user.email);
+      }
+
+      const saved = await persistCurrentUser();
+      if (!saved) throw new Error('Could not synchronize your profile. Check the Supabase table and RLS policies.');
+      if (legacyProfile) removeLegacyProfile(user.email);
+      enterApp();
+    }
+
+    function persistCurrentUser() {
+      if (!currentUser || !authUser || !supabaseClient) return Promise.resolve(false);
+      const userId = authUser.id;
+      const displayName = currentUser.name;
+      const appData = JSON.parse(JSON.stringify(currentUser));
+      delete appData.password;
+      delete appData.name;
+      delete appData.email;
+
+      userDataWriteQueue = userDataWriteQueue.then(async () => {
+        const { error } = await supabaseClient
+          .from(USER_DATA_TABLE)
+          .upsert({
+            user_id: userId,
+            display_name: displayName,
+            app_data: appData,
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'user_id' });
+        if (error) throw error;
+        return true;
+      }).catch(error => {
+        console.error('Supabase profile sync failed:', error);
+        showToast('Could not sync changes. Check your connection and Supabase policies.');
+        return false;
+      });
+      return userDataWriteQueue;
+    }
+
+    function updateGreetingTime() {
+      const hr = new Date().getHours();
+      const el = document.getElementById('greeting-time');
+      if (hr < 12) el.textContent = 'Good morning,';
+      else if (hr < 18) el.textContent = 'Good afternoon,';
+      else el.textContent = 'Good evening,';
+    }
+
+    /* ================= AUTH LOGIC ================= */
+    function switchAuthMode(mode) {
+      document.getElementById('auth-error').classList.add('hidden');
+      const forms = {
+        signin: 'signin-form',
+        signup: 'signup-form',
+        reset: 'reset-password-form',
+        'update-password': 'update-password-form'
+      };
+      Object.entries(forms).forEach(([formMode, formId]) => {
+        document.getElementById(formId).classList.toggle('hidden', mode !== formMode);
+      });
+      document.getElementById('tab-signin').classList.toggle('active', mode === 'signin');
+      document.getElementById('tab-signup').classList.toggle('active', mode === 'signup');
+      document.getElementById('auth-tabs').classList.toggle('hidden', mode === 'reset' || mode === 'update-password');
+    }
+
+    function togglePass(id, btn) {
+      const input = document.getElementById(id);
+      input.type = input.type === 'password' ? 'text' : 'password';
+      btn.textContent = input.type === 'password' ? 'Show' : 'Hide';
+    }
+
+    function showAuthError(msg) {
+      const err = document.getElementById('auth-error');
+      err.textContent = msg;
+      err.classList.remove('hidden', 'shake');
+      void err.offsetWidth;
+      err.classList.add('shake');
+    }
+
+    function getAuthRedirectUrl() {
+      return new URL(window.location.pathname, window.location.origin).href;
+    }
+
+    async function handleSignUp(e) {
+      e.preventDefault();
+      if (!supabaseClient) {
+        showAuthError(SUPABASE_CONFIG_HELP);
+        return;
+      }
+      const name = document.getElementById('signup-name').value.trim();
+      const email = document.getElementById('signup-email').value.trim().toLowerCase();
+      const password = document.getElementById('signup-password').value;
+
+      try {
+        const { data, error } = await supabaseClient.auth.signUp({
+          email,
+          password,
+          options: {
+            data: { full_name: name },
+            emailRedirectTo: getAuthRedirectUrl()
+          }
+        });
+        if (error) throw error;
+        document.getElementById('signup-form').reset();
+        if (data.session && data.user) {
+          await loadAuthenticatedUser(data.user);
+          showToast('Wisdo account created');
+        } else {
+          switchAuthMode('signin');
+          showAuthError('Check your email to confirm your account, then sign in.');
+        }
+      } catch (error) {
+        console.error('Wisdo sign-up failed:', error);
+        showAuthError(error.message || 'Could not create your account.');
+      }
+    }
+
+    async function handleSignIn(e) {
+      e.preventDefault();
+      if (!supabaseClient) {
+        showAuthError(SUPABASE_CONFIG_HELP);
+        return;
+      }
+      const email = document.getElementById('signin-email').value.trim().toLowerCase();
+      const password = document.getElementById('signin-password').value;
+
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        document.getElementById('signin-form').reset();
+        await loadAuthenticatedUser(data.user);
+      } catch (error) {
+        console.error('Wisdo sign-in failed:', error);
+        showAuthError(error.message || 'Could not sign in. Check your email and password.');
+      }
+    }
+
+    async function handlePasswordReset(e) {
+      e.preventDefault();
+      if (!supabaseClient) {
+        showAuthError(SUPABASE_CONFIG_HELP);
+        return;
+      }
+      const email = document.getElementById('reset-email').value.trim().toLowerCase();
+      try {
+        const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+          redirectTo: getAuthRedirectUrl()
+        });
+        if (error) throw error;
+        document.getElementById('reset-password-form').reset();
+        switchAuthMode('signin');
+        showToast('If an account exists, a password reset email has been sent.');
+      } catch (error) {
+        console.error('Password reset request failed:', error);
+        showAuthError(error.message || 'Could not send the password reset email.');
+      }
+    }
+
+    async function handlePasswordUpdate(e) {
+      e.preventDefault();
+      if (!supabaseClient || !authUser) {
+        showAuthError('Open the password-reset link from your email before choosing a new password.');
+        return;
+      }
+      const password = document.getElementById('new-password').value;
+      const confirmation = document.getElementById('confirm-password').value;
+      if (password !== confirmation) {
+        showAuthError('The passwords do not match.');
+        return;
+      }
+      try {
+        const { data, error } = await supabaseClient.auth.updateUser({ password });
+        if (error) throw error;
+        document.getElementById('update-password-form').reset();
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        await loadAuthenticatedUser(data.user || authUser);
+        showToast('Password updated');
+      } catch (error) {
+        console.error('Password update failed:', error);
+        showAuthError(error.message || 'Could not update your password.');
+      }
+    }
+
+    async function handleSignOut() {
+      if (!supabaseClient) return;
+      try {
+        const { error } = await supabaseClient.auth.signOut();
+        if (error) throw error;
+        authUser = null;
+        currentUser = null;
+        document.getElementById('signin-form').reset();
+        document.getElementById('signup-form').reset();
+        document.getElementById('reset-password-form').reset();
+        document.getElementById('update-password-form').reset();
+        showAuth();
+        switchAuthMode('signin');
+        showToast('Signed out');
+      } catch (error) {
+        console.error('Wisdo sign-out failed:', error);
+        showToast(error.message || 'Could not sign out. Try again.');
+      }
+    }
+
+    function showAuth() {
+      document.getElementById('auth-screen').classList.remove('hidden');
+      document.getElementById('app-screen').classList.add('hidden');
+    }
+
+    function enterApp() {
+      if (!authUser) {
+        showAuth();
+        return;
+      }
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('app-screen').classList.remove('hidden');
+      renderUserUI();
+      switchTab('home');
+    }
+
+    /* ================= FORMATTING & RENDERING ================= */
+    function formatMoney(eurAmount, curr = 'EUR') {
+      const cfg = CURRENCY_CONFIG[curr] || CURRENCY_CONFIG.EUR;
+      const converted = Number(eurAmount) * cfg.rate;
+      return cfg.symbol + converted.toLocaleString('en-IE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function getInitials(name) {
+      return name.split(' ').filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'WB';
+    }
+
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+    }
+
+    function renderUserUI() {
+      if (!currentUser) return;
+      document.getElementById('display-user-name').textContent = currentUser.name;
+      document.getElementById('user-initials').textContent = getInitials(currentUser.name);
+      document.getElementById('mini-card-holder').textContent = currentUser.name.toUpperCase();
+      document.getElementById('profile-name').textContent = currentUser.name;
+      document.getElementById('profile-email').textContent = currentUser.email;
+
+      // Card controls sync
+      document.getElementById('toggle-freeze').checked = !!currentUser.cardFrozen;
+      document.getElementById('toggle-online-pay').checked = currentUser.settings.onlinePayments !== false;
+      document.getElementById('toggle-contactless').checked = currentUser.settings.contactless !== false;
+      document.getElementById('toggle-biometrics').checked = currentUser.settings.biometrics !== false;
+      document.getElementById('spending-limit-slider').value = currentUser.spendingLimit;
+      document.getElementById('limit-value-label').textContent = formatMoney(currentUser.spendingLimit, 'EUR').replace('.00', '');
+
+      updateBalanceDisplay();
+      renderVaults();
+      renderCardsCarousel();
+      renderTransactions();
+      renderInsights();
+    }
+
+    function updateBalanceDisplay() {
+      const balEl = document.getElementById('balance-display');
+      const labelEl = document.getElementById('active-account-label');
+      const idEl = document.getElementById('account-iban-short');
+
+      const amount = activeAccountIndex === 0 ? currentUser.checkingBalance : currentUser.savingsBalance;
+      if (activeAccountIndex === 0) {
+        labelEl.textContent = 'Santandar Everyday •••• 4829';
+        idEl.textContent = 'ID: SD88 •••• 4829 ❐';
+      } else {
+        labelEl.textContent = 'Santandar Vault Savings •••• 9104';
+        idEl.textContent = 'APY 3.40% •••• 9104';
+      }
+
+      const sym = CURRENCY_CONFIG[displayCurrency].symbol;
+      balEl.textContent = balanceHidden ? `${sym} ••••••` : formatMoney(amount, displayCurrency);
+    }
+
+    function setDisplayCurrency(curr, btn) {
+      displayCurrency = curr;
+      document.querySelectorAll('.curr-pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      updateBalanceDisplay();
+    }
+
+    function toggleAccountType() {
+      activeAccountIndex = activeAccountIndex === 0 ? 1 : 0;
+      updateBalanceDisplay();
+    }
+
+    function toggleBalanceVisibility() {
+      balanceHidden = !balanceHidden;
+      updateBalanceDisplay();
+    }
+
+    /* ================= VAULTS ================= */
+    function renderVaults() {
+      const container = document.getElementById('vaults-list');
+      container.innerHTML = currentUser.vaults.map(v => {
+        const pct = Math.min(100, Math.round((v.saved / v.goal) * 100));
+        return `
+          <div class="vault-card" onclick="openVaultDeposit('${v.id}')">
+            <div class="vault-icon">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            </div>
+            <div class="vault-name">${escapeHTML(v.name)}</div>
+            <div class="vault-amount">${formatMoney(v.saved)}</div>
+            <div class="vault-goal">of ${formatMoney(v.goal)} (${pct}%)</div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openNewVaultModal() {
+      openModal(`
+        <h2 style="font-size:20px; font-weight:800; margin-bottom:6px;">New Savings Vault</h2>
+        <p style="font-size:13px; color:var(--text-secondary); margin-bottom:16px;">Set aside money for a goal automatically.</p>
+        <form onsubmit="handleCreateVault(event)">
+          <div class="form-group">
+            <label class="form-label" for="vault-title">Goal Name</label>
+            <input id="vault-title" type="text" class="form-input" placeholder="e.g. Home Studio, Car Fund" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="vault-target">Target Amount (EUR €)</label>
+            <input id="vault-target" type="number" min="50" step="10" class="form-input" value="2500" required />
+          </div>
+          <button type="submit" class="btn-primary">Create Vault</button>
+        </form>
+      `);
+    }
+
+    function handleCreateVault(e) {
+      e.preventDefault();
+      const name = document.getElementById('vault-title').value.trim();
+      const goal = parseFloat(document.getElementById('vault-target').value);
+      currentUser.vaults.push({ id: 'v_' + Date.now(), name, saved: 0, goal });
+      persistCurrentUser();
+      renderVaults();
+      closeModal();
+      showToast(`Created "${name}" vault`);
+    }
+
+    function openVaultDeposit(id) {
+      const vault = currentUser.vaults.find(v => v.id === id);
+      if (!vault) return;
+      openModal(`
+        <h2 style="font-size:20px; font-weight:800; margin-bottom:4px;">${escapeHTML(vault.name)}</h2>
+        <p style="font-size:13px; color:var(--text-secondary); margin-bottom:16px;">Saved ${formatMoney(vault.saved)} of ${formatMoney(vault.goal)}</p>
+        <form onsubmit="handleVaultDeposit(event, '${vault.id}')">
+          <div class="form-group">
+            <label class="form-label" for="vault-add-amt">Transfer from Everyday Balance (EUR €)</label>
+            <input id="vault-add-amt" type="number" min="5" step="0.01" class="form-input" value="100.00" required />
+          </div>
+          <button type="submit" class="btn-primary">Add to Vault</button>
+        </form>
+      `);
+    }
+
+    function handleVaultDeposit(e, id) {
+      e.preventDefault();
+      const amt = parseFloat(document.getElementById('vault-add-amt').value);
+      if (amt > currentUser.checkingBalance) {
+        showToast('Insufficient Everyday balance');
+        return;
+      }
+      const vault = currentUser.vaults.find(v => v.id === id);
+      vault.saved = +(vault.saved + amt).toFixed(2);
+      currentUser.checkingBalance = +(currentUser.checkingBalance - amt).toFixed(2);
+      currentUser.transactions.unshift({
+        id: 'tx_' + Date.now(),
+        title: 'Vault: ' + vault.name,
+        category: 'Savings',
+        date: 'Just now',
+        amount: -amt,
+        type: 'transfer'
+      });
+      persistCurrentUser();
+      renderUserUI();
+      closeModal();
+      showToast(`Moved ${formatMoney(amt)} to ${vault.name}`);
+    }
+
+    /* ================= CARDS RENDERING & CONTROLS ================= */
+    function renderCardsCarousel() {
+      const carousel = document.getElementById('cards-carousel');
+      const ownerName = escapeHTML(currentUser.name.toUpperCase());
+      const frozenClass = currentUser.cardFrozen ? 'frozen' : '';
+
+      let html = `
+        <div class="bank-card crimson ${frozenClass}">
+          ${currentUser.cardFrozen ? '<div class="frozen-pill">Frozen</div>' : ''}
+          <svg class="card-pattern" width="180" height="180" viewBox="0 0 180 180" fill="none">
+            <circle cx="90" cy="90" r="80" stroke="white" stroke-width="18"/><circle cx="90" cy="90" r="45" stroke="white" stroke-width="12"/>
+          </svg>
+          <div class="card-top-row">
+            <div class="card-brand-label">
+              <svg width="22" height="22" viewBox="0 0 40 40" fill="none">
+                <rect width="40" height="40" rx="10" fill="rgba(255,255,255,0.2)"/>
+                <path d="M9.5 13L15.2 27.5L20 17L24.8 27.5L30.5 13" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Santandar Debit
+            </div>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="2" stroke-linecap="round">
+              <path d="M8.5 16.5a6.5 6.5 0 0 1 0-9"/><path d="M12 19a10 10 0 0 1 0-14"/><path d="M15.5 21.5a13.5 13.5 0 0 1 0-19"/>
+            </svg>
+          </div>
+          <div class="card-chip-row">
+            <svg width="36" height="26" viewBox="0 0 36 26" fill="none">
+              <rect width="36" height="26" rx="5" fill="#F5D78E"/>
+              <path d="M0 10H12M24 10H36M0 16H12M24 16H36M12 0V26M24 0V26" stroke="#C69C43" stroke-width="1.2"/>
+            </svg>
+          </div>
+          <div class="card-number-display">${showCardDetails ? '4921 8840 3102 4829' : '•••• •••• •••• 4829'}</div>
+          <div class="card-bottom-row">
+            <div>
+              <div class="card-holder-label">Cardholder</div>
+              <div class="card-holder-name">${ownerName}</div>
+            </div>
+            <div class="card-exp-group">
+              <div><div class="card-holder-label">Expires</div><div style="font-size:13px;font-weight:600;">09/29</div></div>
+              <div><div class="card-holder-label">CVV</div><div style="font-size:13px;font-weight:600;">${showCardDetails ? '842' : '•••'}</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bank-card obsidian">
+          <svg class="card-pattern" width="180" height="180" viewBox="0 0 180 180" fill="none">
+            <rect x="20" y="20" width="140" height="140" rx="35" stroke="#C8102E" stroke-width="16"/>
+          </svg>
+          <div class="card-top-row">
+            <div class="card-brand-label">
+              <span style="width:10px;height:10px;border-radius:50%;background:#C8102E;display:inline-block;"></span>
+              Santandar Black Credit
+            </div>
+            <span style="font-size:11px;font-weight:600;opacity:0.7;">PLATINUM</span>
+          </div>
+          <div class="card-chip-row">
+            <svg width="36" height="26" viewBox="0 0 36 26" fill="none">
+              <rect width="36" height="26" rx="5" fill="#D4D8E0"/>
+              <path d="M0 10H12M24 10H36M0 16H12M24 16H36M12 0V26M24 0V26" stroke="#8C93A0" stroke-width="1.2"/>
+            </svg>
+          </div>
+          <div class="card-number-display">${showCardDetails ? '5310 9920 1445 7104' : '•••• •••• •••• 7104'}</div>
+          <div class="card-bottom-row">
+            <div>
+              <div class="card-holder-label">Cardholder</div>
+              <div class="card-holder-name">${ownerName}</div>
+            </div>
+            <div class="card-exp-group">
+              <div><div class="card-holder-label">Credit Limit</div><div style="font-size:13px;font-weight:600;">€10,000</div></div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Render user-created virtual cards
+      currentUser.virtualCards.forEach(vc => {
+        html += `
+          <div class="bank-card silver">
+            <div class="card-top-row">
+              <div class="card-brand-label">Santandar Virtual • ${escapeHTML(vc.label)}</div>
+              <span style="font-size:11px;font-weight:600;opacity:0.8;">VIRTUAL</span>
+            </div>
+            <div class="card-chip-row">
+              <span style="font-size:11px;background:rgba(255,255,255,0.16);padding:4px 9px;border-radius:12px;">Online Ready</span>
+            </div>
+            <div class="card-number-display">${showCardDetails ? vc.fullNumber : '•••• •••• •••• ' + vc.last4}</div>
+            <div class="card-bottom-row">
+              <div>
+                <div class="card-holder-label">Cardholder</div>
+                <div class="card-holder-name">${ownerName}</div>
+              </div>
+              <div class="card-exp-group">
+                <div><div class="card-holder-label">CVV</div><div style="font-size:13px;font-weight:600;">${showCardDetails ? vc.cvv : '•••'}</div></div>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+
+      carousel.innerHTML = html;
+    }
+
+    function toggleCardNumbers(show) {
+      showCardDetails = show;
+      renderCardsCarousel();
+    }
+
+    function toggleFreezeCard(frozen) {
+      currentUser.cardFrozen = frozen;
+      persistCurrentUser();
+      renderCardsCarousel();
+      showToast(frozen ? 'Debit card frozen' : 'Debit card unfrozen');
+    }
+
+    function updateSetting(key, val) {
+      currentUser.settings[key] = val;
+      persistCurrentUser();
+      showToast('Preference updated');
+    }
+
+    function updateSpendingLimit(val) {
+      currentUser.spendingLimit = Number(val);
+      document.getElementById('limit-value-label').textContent = formatMoney(val, 'EUR').replace('.00', '');
+      persistCurrentUser();
+    }
+
+    function openCreateVirtualCard() {
+      openModal(`
+        <h2 style="font-size:20px; font-weight:800; margin-bottom:6px;">Issue Virtual Card</h2>
+        <p style="font-size:13px; color:var(--text-secondary); margin-bottom:16px;">Create an instant virtual card for safer online subscriptions and shopping.</p>
+        <form onsubmit="handleCreateVirtualCard(event)">
+          <div class="form-group">
+            <label class="form-label" for="vcard-label">Card Label</label>
+            <input id="vcard-label" type="text" class="form-input" placeholder="e.g. Travel, Subscriptions" required maxlength="18" />
+          </div>
+          <button type="submit" class="btn-primary">Issue Card Instantly</button>
+        </form>
+      `);
+    }
+
+    function handleCreateVirtualCard(e) {
+      e.preventDefault();
+      const label = document.getElementById('vcard-label').value.trim();
+      const last4 = String(Math.floor(1000 + Math.random() * 9000));
+      const cvv = String(Math.floor(100 + Math.random() * 900));
+      currentUser.virtualCards.push({
+        id: 'vc_' + Date.now(),
+        label,
+        last4,
+        fullNumber: `4812 ${Math.floor(1000 + Math.random() * 9000)} ${Math.floor(1000 + Math.random() * 9000)} ${last4}`,
+        cvv
+      });
+      persistCurrentUser();
+      renderCardsCarousel();
+      closeModal();
+      showToast(`Virtual card "${label}" issued`);
+    }
+
+    function openPinModal() {
+      openModal(`
+        <div style="text-align:center; padding:8px 0;">
+          <h2 style="font-size:19px; font-weight:800; margin-bottom:6px;">Debit Card PIN</h2>
+          <p style="font-size:13px; color:var(--text-secondary); margin-bottom:18px;">Keep your 4-digit PIN confidential.</p>
+          <div style="display:inline-block; background:var(--bg-subtle); padding:14px 28px; border-radius:16px; font-family:monospace; font-size:28px; font-weight:800; letter-spacing:0.3em; margin-bottom:20px;">
+            4920
+          </div>
+          <button type="button" class="btn-secondary" onclick="closeModal()">Done</button>
+        </div>
+      `);
+    }
+
+    /* ================= TRANSACTIONS & ACTIVITY ================= */
+    function getTxIconSVG(type) {
+      switch (type) {
+        case 'income':
+          return `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>`;
+        case 'dining':
+          return `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg>`;
+        case 'groceries':
+          return `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>`;
+        case 'travel':
+          return `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="16" rx="2"/><path d="M4 11h16"/><path d="M12 3v8"/></svg>`;
+        default:
+          return `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`;
+      }
+    }
+
+    function renderTransactions(limit = 5) {
+      const container = document.getElementById('home-tx-list');
+      container.innerHTML = currentUser.transactions.slice(0, limit).map(tx => buildTxRowHTML(tx)).join('');
+    }
+
+    function buildTxRowHTML(tx) {
+      const isPos = tx.amount > 0;
+      const iconClass = isPos ? 'credit' : (tx.type === 'transfer' ? 'accent' : '');
+      const sign = isPos ? '+' : '-';
+      return `
+        <div class="tx-item" onclick="openTxDetail('${tx.id}')">
+          <div class="tx-left">
+            <div class="tx-icon ${iconClass}">${getTxIconSVG(tx.type)}</div>
+            <div>
+              <div class="tx-title">${escapeHTML(tx.title)}</div>
+              <div class="tx-sub">${escapeHTML(tx.category)} • ${escapeHTML(tx.date)}</div>
+            </div>
+          </div>
+          <div>
+            <div class="tx-amount ${isPos ? 'positive' : ''}">${sign}${formatMoney(Math.abs(tx.amount))}</div>
+            <div class="tx-status">${tx.status === 'pending' ? 'Pending' : 'Completed'}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ================= PAYMENTS & BILLS ================= */
+    function switchPayMode(mode) {
+      document.getElementById('pay-tab-send').classList.toggle('active', mode === 'send');
+      document.getElementById('pay-tab-bills').classList.toggle('active', mode === 'bills');
+      document.getElementById('pay-mode-send').classList.toggle('hidden', mode !== 'send');
+      document.getElementById('pay-mode-bills').classList.toggle('hidden', mode !== 'bills');
+    }
+
+    function selectRecipient(btn, name, acc) {
+      document.querySelectorAll('.recipient-chip').forEach(c => c.classList.remove('selected'));
+      btn.classList.add('selected');
+      document.getElementById('tx-recipient').value = name;
+      document.getElementById('tx-account').value = acc;
+    }
+
+    function handleTransfer(e) {
+      e.preventDefault();
+      if (currentUser.cardFrozen) {
+        showToast('Unfreeze your card before sending funds');
+        return;
+      }
+
+      const recipient = document.getElementById('tx-recipient').value.trim();
+      const amount = parseFloat(document.getElementById('tx-amount').value);
+      const note = document.getElementById('tx-note').value.trim() || 'Instant Transfer';
+
+      if (isNaN(amount) || amount <= 0) return;
+      if (amount > currentUser.checkingBalance) {
+        showToast('Insufficient Everyday balance');
+        return;
+      }
+
+      currentUser.checkingBalance = +(currentUser.checkingBalance - amount).toFixed(2);
+      currentUser.transactions.unshift({
+        id: 'tx_' + Date.now(),
+        title: recipient,
+        category: note,
+        date: 'Just now',
+        amount: -amount,
+        type: 'transfer'
+      });
+
+      persistCurrentUser();
+      renderUserUI();
+      e.target.reset();
+      document.querySelectorAll('.recipient-chip').forEach(c => c.classList.remove('selected'));
+
+      openModal(`
+        <div style="text-align:center; padding: 10px 0 8px;">
+          <div style="width:62px;height:62px;border-radius:50%;background:var(--success-soft);color:var(--success);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <h2 style="font-size:21px; font-weight:800; margin-bottom:6px;">Transfer Sent</h2>
+          <p style="font-size:14px; color:var(--text-secondary); margin-bottom:20px;">
+            <strong>${formatMoney(amount)}</strong> sent to <strong>${escapeHTML(recipient)}</strong>
+          </p>
+          <button type="button" class="btn-primary" onclick="closeModal(); switchTab('home');">Done</button>
+        </div>
+      `);
+    }
+
+    function openBillPaySheet(biller, label, amount) {
+      openModal(`
+        <h2 style="font-size:20px; font-weight:800; margin-bottom:6px;">Pay ${escapeHTML(label)}</h2>
+        <p style="font-size:13px; color:var(--text-secondary); margin-bottom:18px;">Provider: <strong>${escapeHTML(biller)}</strong></p>
+        <div class="surface-card" style="text-align:center; margin-bottom:18px;">
+          <div style="font-size:12px; color:var(--text-muted);">Invoice Total</div>
+          <div style="font-size:28px; font-weight:800; margin-top:4px;">${formatMoney(amount)}</div>
+        </div>
+        <button type="button" class="btn-primary" onclick="confirmBillPayment('${escapeHTML(biller)}', '${escapeHTML(label)}', ${amount})">Pay Now</button>
+      `);
+    }
+
+    function confirmBillPayment(biller, label, amount) {
+      if (amount > currentUser.checkingBalance) {
+        showToast('Insufficient Everyday balance');
+        return;
+      }
+      currentUser.checkingBalance = +(currentUser.checkingBalance - amount).toFixed(2);
+      currentUser.transactions.unshift({
+        id: 'tx_' + Date.now(),
+        title: biller,
+        category: label,
+        date: 'Just now',
+        amount: -amount,
+        type: 'tech'
+      });
+      persistCurrentUser();
+      renderUserUI();
+      closeModal();
+      showToast(`${label} paid (${formatMoney(amount)})`);
+    }
+
+    function openTopUpSheet() {
+      openModal(`
+        <h2 style="font-size:20px; font-weight:800; margin-bottom:6px;">Add Money</h2>
+        <p style="font-size:13px; color:var(--text-secondary); margin-bottom:18px;">Top up your Santandar Everyday account instantly.</p>
+        <form onsubmit="handleTopUp(event)">
+          <div class="form-group">
+            <label class="form-label" for="topup-amt">Amount (EUR €)</label>
+            <input id="topup-amt" type="number" min="5" step="0.01" class="form-input" value="250.00" required style="font-size:20px;font-weight:700;" />
+          </div>
+          <button type="submit" class="btn-primary">Add to Balance</button>
+        </form>
+      `);
+    }
+
+    function handleTopUp(e) {
+      e.preventDefault();
+      const amt = parseFloat(document.getElementById('topup-amt').value);
+      if (isNaN(amt) || amt <= 0) return;
+
+      currentUser.checkingBalance = +(currentUser.checkingBalance + amt).toFixed(2);
+      currentUser.transactions.unshift({
+        id: 'tx_' + Date.now(),
+        title: 'Instant Card Top-Up',
+        category: 'Deposit',
+        date: 'Just now',
+        amount: amt,
+        type: 'income'
+      });
+
+      persistCurrentUser();
+      renderUserUI();
+      closeModal();
+      showToast('Added ' + formatMoney(amt) + ' to your account');
+    }
+
+    function openRequestSheet() {
+      const link = `https://wisdo.pay/u/${encodeURIComponent(currentUser.name.toLowerCase().replace(/\s+/g, '.'))}`;
+      openModal(`
+        <div style="text-align:center;">
+          <h2 style="font-size:20px; font-weight:800; margin-bottom:6px;">Request Money</h2>
+          <p style="font-size:13px; color:var(--text-secondary); margin-bottom:18px;">Share your Wisdo QR or payment link to receive instant transfers.</p>
+          <div style="display:inline-block; padding:16px; background:var(--bg-subtle); border-radius:20px; margin-bottom:16px;">
+            <svg width="130" height="130" viewBox="0 0 100 100" fill="none">
+              <rect width="100" height="100" rx="10" fill="white"/>
+              <rect x="10" y="10" width="26" height="26" rx="4" stroke="#111318" stroke-width="6"/>
+              <rect x="19" y="19" width="8" height="8" fill="#B80C24"/>
+              <rect x="64" y="10" width="26" height="26" rx="4" stroke="#111318" stroke-width="6"/>
+              <rect x="73" y="19" width="8" height="8" fill="#111318"/>
+              <rect x="10" y="64" width="26" height="26" rx="4" stroke="#111318" stroke-width="6"/>
+              <rect x="19" y="73" width="8" height="8" fill="#111318"/>
+              <path d="M46 14H54V32H46zM46 46H64V54H46zM14 46H34V54H14zM68 46H88V54H68zM46 64H54V88H46zM64 68H88V76H64zM68 82H88V88H68z" fill="#111318"/>
+            </svg>
+          </div>
+          <button type="button" class="btn-primary" onclick="copyText('${link}', 'Payment link copied')">Copy Payment Link</button>
+        </div>
+      `);
+    }
+
+    /* ================= LIVE INSIGHTS & PROFILE TOOLS ================= */
+    function renderInsights() {
+      let income = 0, spent = 0;
+      const cats = {};
+
+      currentUser.transactions.forEach(tx => {
+        if (tx.amount > 0) {
+          income += tx.amount;
+        } else {
+          const abs = Math.abs(tx.amount);
+          spent += abs;
+          const cat = tx.category || 'Other';
+          cats[cat] = (cats[cat] || 0) + abs;
+        }
+      });
+
+      document.getElementById('insights-total-income').textContent = formatMoney(income);
+      document.getElementById('insights-total-spent').textContent = formatMoney(spent);
+
+      const barsEl = document.getElementById('live-spending-bars');
+      const entries = Object.entries(cats).sort((a, b) => b[1] - a[1]).slice(0, 4);
+      const colors = ['#B80C24', '#111318', '#5D6472', '#9AA1AE'];
+
+      if (entries.length === 0) {
+        barsEl.innerHTML = `<div style="font-size:13px; color:var(--text-muted);">No outgoing expenses yet.</div>`;
+        return;
+      }
+
+      barsEl.innerHTML = entries.map(([cat, amt], idx) => {
+        const pct = spent > 0 ? Math.round((amt / spent) * 100) : 0;
+        return `
+          <div>
+            <div class="bar-row-top">
+              <span>${escapeHTML(cat)}</span>
+              <span>${formatMoney(amt)} (${pct}%)</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${colors[idx % colors.length]};"></div></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openAllTransactions() {
+      openModal(`
+        <h2 style="font-size:19px; font-weight:800; margin-bottom:12px;">All Activity (Demo)</h2>
+        <div class="form-group" style="margin-bottom:10px;">
+          <input id="tx-search" type="search" class="form-input" placeholder="Search merchant or category..." oninput="filterAllTx()" />
+        </div>
+        <div class="filter-pills">
+          <button type="button" class="curr-pill active" data-filter="all" onclick="setTxFilter('all', this)">All</button>
+          <button type="button" class="curr-pill" data-filter="in" onclick="setTxFilter('in', this)">Income</button>
+          <button type="button" class="curr-pill" data-filter="out" onclick="setTxFilter('out', this)">Expenses</button>
+        </div>
+        <div class="tx-card" id="modal-tx-list" style="margin-bottom:16px;"></div>
+        <button type="button" class="btn-secondary" onclick="closeModal()">Close</button>
+      `);
+      window._txFilter = 'all';
+      filterAllTx();
+    }
+
+    function setTxFilter(filter, btn) {
+      window._txFilter = filter;
+      document.querySelectorAll('.filter-pills .curr-pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      filterAllTx();
+    }
+
+    function filterAllTx() {
+      const q = (document.getElementById('tx-search')?.value || '').toLowerCase();
+      const f = window._txFilter || 'all';
+      const filtered = currentUser.transactions.filter(tx => {
+        const matchQ = tx.title.toLowerCase().includes(q) || tx.category.toLowerCase().includes(q);
+        const matchF = f === 'all' || (f === 'in' && tx.amount > 0) || (f === 'out' && tx.amount < 0);
+        return matchQ && matchF;
+      });
+      const listEl = document.getElementById('modal-tx-list');
+      listEl.innerHTML = filtered.length
+        ? filtered.map(tx => buildTxRowHTML(tx)).join('')
+        : `<div style="padding:20px; text-align:center; color:var(--text-muted); font-size:13px;">No matching transactions</div>`;
+    }
+
+    function openTxDetail(id) {
+      const tx = currentUser.transactions.find(t => t.id === id);
+      if (!tx) return;
+      const isPos = tx.amount > 0;
+      openModal(`
+        <div style="text-align:center; padding-bottom:14px; border-bottom:1px solid var(--border); margin-bottom:16px;">
+          <div style="font-size:13px; color:var(--text-secondary); margin-bottom:4px;">${escapeHTML(tx.category)}</div>
+          <h2 style="font-size:28px; font-weight:800; color:${isPos ? 'var(--success)' : 'var(--text-primary)'};">
+            ${isPos ? '+' : '-'}${formatMoney(Math.abs(tx.amount))}
+          </h2>
+          <div style="font-size:15px; font-weight:600; margin-top:4px;">${escapeHTML(tx.title)}</div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:12px; font-size:13.5px; margin-bottom:22px;">
+          <div style="display:flex; justify-content:space-between;"><span style="color:var(--text-muted);">Status</span><span style="font-weight:600; color:${tx.status === 'pending' ? 'var(--text-muted)' : 'var(--success)'};">${tx.status === 'pending' ? 'Pending' : 'Completed'}</span></div>
+          <div style="display:flex; justify-content:space-between;"><span style="color:var(--text-muted);">Date & Time</span><span style="font-weight:600;">${escapeHTML(tx.date)}</span></div>
+          <div style="display:flex; justify-content:space-between;"><span style="color:var(--text-muted);">Reference</span><span style="font-family:monospace; font-weight:600;">WD-${tx.id.toUpperCase()}</span></div>
+        </div>
+        <button type="button" class="btn-secondary" onclick="closeModal()">Close</button>
+      `);
+    }
+
+    function openStatementModal() {
+      openModal(`
+        <h2 style="font-size:20px; font-weight:800; margin-bottom:8px;">Monthly Account Statement</h2>
+        <p style="font-size:13px; color:var(--text-secondary); margin-bottom:16px;">Summary for <strong>${escapeHTML(currentUser.name)}</strong></p>
+        <div class="surface-card" style="font-size:13.5px; display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; justify-content:space-between;"><span>Everyday Balance</span><strong>${formatMoney(currentUser.checkingBalance)}</strong></div>
+          <div style="display:flex; justify-content:space-between;"><span>Vault Savings</span><strong>${formatMoney(currentUser.savingsBalance)}</strong></div>
+          <div style="display:flex; justify-content:space-between;"><span>Total Transactions</span><strong>${currentUser.transactions.length}</strong></div>
+        </div>
+        <button type="button" class="btn-primary" onclick="downloadCSVStatement()">Download CSV Statement</button>
+      `);
+    }
+
+    function downloadCSVStatement() {
+      const lines = ['Title,Category,Date,Amount(EUR)'];
+      currentUser.transactions.forEach(t => {
+        lines.push(`"${t.title.replace(/"/g, '""')}","${t.category}","${t.date}",${t.amount}`);
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Wisdo_Bank_Statement.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      closeModal();
+      showToast('Statement downloaded');
+    }
+
+    function openSupportModal() {
+      openModal(`
+        <h2 style="font-size:20px; font-weight:800; margin-bottom:6px;">Wisdo Concierge</h2>
+        <p style="font-size:13px; color:var(--text-secondary); margin-bottom:16px;">24/7 digital banking assistance</p>
+        <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:18px;">
+          <div style="padding:14px; background:var(--bg-subtle); border-radius:14px;">
+            <div style="font-size:13.5px; font-weight:700;">Lost or Stolen Card?</div>
+            <div style="font-size:12px; color:var(--text-secondary); margin-top:3px;">Use the "Freeze Debit Card" toggle in the Cards tab to block transactions immediately.</div>
+          </div>
+          <div style="padding:14px; background:var(--bg-subtle); border-radius:14px;">
+            <div style="font-size:13.5px; font-weight:700;">Instant Transfers</div>
+            <div style="font-size:12px; color:var(--text-secondary); margin-top:3px;">Transfers between Wisdo accounts settle within seconds with zero fees.</div>
+          </div>
+        </div>
+        <button type="button" class="btn-primary" onclick="closeModal(); showToast('Support ticket #SD-402 opened')">Request Live Callback</button>
+      `);
+    }
+
+    function resetDemoData() {
+      currentUser.checkingBalance = 142;
+      currentUser.savingsBalance = 24900.00;
+      currentUser.cardFrozen = false;
+      currentUser.transactions = [...DEFAULT_TRANSACTIONS];
+      currentUser.vaults = JSON.parse(JSON.stringify(DEFAULT_VAULTS));
+      currentUser.virtualCards = [];
+      persistCurrentUser();
+      renderUserUI();
+      showToast('Demo account data restored');
+    }
+
+    function openNotifications() {
+      openModal(`
+        <h2 style="font-size:19px; font-weight:800; margin-bottom:14px;">Notifications</h2>
+        <div style="display:flex; flex-direction:column; gap:12px; margin-bottom:18px;">
+          <div style="padding:14px; background:var(--bg-subtle); border-radius:14px;">
+            <div style="font-size:13.5px; font-weight:700;">Welcome to Santandar Bank</div>
+            <div style="font-size:12.5px; color:var(--text-secondary); margin-top:3px;">Your Everyday account, savings vaults, and virtual cards are active.</div>
+          </div>
+          <div style="padding:14px; background:var(--accent-soft); border-radius:14px;">
+            <div style="font-size:13.5px; font-weight:700; color:var(--accent);">Vault Savings Rate</div>
+            <div style="font-size:12.5px; color:var(--text-secondary); margin-top:3px;">You are earning 3.40% APY on your Wisdo Vault Savings.</div>
+          </div>
+        </div>
+        <button type="button" class="btn-secondary" onclick="closeModal()">Dismiss</button>
+      `);
+    }
+
+    /* ================= NAVIGATION & SHARED HELPERS ================= */
+    function switchTab(tab) {
+      ['home', 'cards', 'payments', 'insights'].forEach(t => {
+        document.getElementById('view-' + t).classList.add('hidden');
+      });
+      document.getElementById('view-' + tab).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      document.querySelector('.main-viewport').scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function openModal(html) {
+      document.getElementById('modal-content').innerHTML = html;
+      document.getElementById('modal-backdrop').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-backdrop').classList.add('hidden');
+    }
+
+    function copyText(text, msg) {
+      if (navigator.clipboard) navigator.clipboard.writeText(text);
+      showToast(msg);
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
+    }
+  </script>
+</body>
+</html>
